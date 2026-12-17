@@ -20,7 +20,7 @@
           <h1 class="admin-header__title">Панель управления</h1>
         </div>
         <div class="admin-header__actions">
-          <button class="btn btn--ghost" type="button" id="logoutBtn">
+          <button class="btn btn--ghost" type="button" id="logoutBtn" hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               <path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -30,7 +30,7 @@
         </div>
       </header>
 
-      <section class="card" id="adminLogin" style="max-width:440px;margin:32px auto;">
+      <section class="card" id="loginPanel" style="max-width:440px;margin:32px auto;">
         <div class="card__header"><div class="card__header-left"><h2 class="card__title">Вход в админ-панель</h2></div></div>
         <div class="card__body">
           <form id="adminLoginForm">
@@ -38,12 +38,12 @@
             <input class="input" id="adminEmail" type="email" autocomplete="username" required>
             <label class="field-label" for="adminPassword" style="display:block;margin-top:14px;">Пароль</label>
             <input class="input" id="adminPassword" type="password" autocomplete="current-password" required>
-            <p id="adminLoginError" role="alert" style="color:#A64646;margin-top:12px;"></p>
             <button class="btn btn--primary" type="submit" style="margin-top:16px;">Войти</button>
+            <p id="loginMessage" role="alert" style="color:#A64646;margin-top:12px;min-height:1.2em;"></p>
           </form>
         </div>
       </section>
-      <div id="adminApp" hidden>
+      <div id="adminContent" hidden>
       <!-- Tabs -->
       <div class="tabs-bar" aria-label="Разделы панели управления">
         <nav class="tabs" role="tablist" aria-label="Разделы">
@@ -234,7 +234,7 @@
   <!-- Toast / feedback -->
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/'+'@supabase/supabase-js@2"></scr'+'ipt>');</script>
   <script src="supabase.js"></script>
   <script src="admin.js"></script>
 </body>

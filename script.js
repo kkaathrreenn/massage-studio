@@ -110,7 +110,7 @@ async function loadClientData() {
   const [servicesRes, promosRes, reviewsRes, scheduleRes] = await Promise.all([
     client.from("services").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
     client.from("promos").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
-    client.from("reviews").select("*").order("created_at", { ascending: false }),
+    client.from("reviews").select("*").order("id", { ascending: false }),
     client.from("schedule_days").select("*").order("day", { ascending: true }),
   ]);
   for (const r of [servicesRes, promosRes, reviewsRes, scheduleRes]) {

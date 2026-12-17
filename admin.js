@@ -108,15 +108,23 @@ async function checkIsAdmin(userId) {
   return Boolean(data && data.user_id);
 }
 function showLogin(message) {
-  $("adminLogin").hidden = false;
-  $("adminApp").hidden = true;
-  const err = $("adminLoginError");
+  const panel = $("loginPanel") || $("adminLogin");
+  const content = $("adminContent") || $("adminApp");
+  const logoutBtn = $("logoutBtn");
+  if (panel) panel.hidden = false;
+  if (content) content.hidden = true;
+  if (logoutBtn) logoutBtn.hidden = true;
+  const err = $("loginMessage") || $("adminLoginError");
   if (err) err.textContent = message || "";
 }
 function showAdmin() {
-  $("adminLogin").hidden = true;
-  $("adminApp").hidden = false;
-  const err = $("adminLoginError");
+  const panel = $("loginPanel") || $("adminLogin");
+  const content = $("adminContent") || $("adminApp");
+  const logoutBtn = $("logoutBtn");
+  if (panel) panel.hidden = true;
+  if (content) content.hidden = false;
+  if (logoutBtn) logoutBtn.hidden = false;
+  const err = $("loginMessage") || $("adminLoginError");
   if (err) err.textContent = "";
 }
 async function restoreSession() {
@@ -137,8 +145,8 @@ async function restoreSession() {
 }
 async function handleLoginSubmit(event) {
   event.preventDefault();
-  const errEl = $("adminLoginError");
-  errEl.textContent = "";
+  const errEl = $("loginMessage") || $("adminLoginError");
+  if (errEl) errEl.textContent = "";
   try {
     const client = ensureClient();
     const email = $("adminEmail").value.trim();
@@ -150,7 +158,7 @@ async function handleLoginSubmit(event) {
     const isAdmin = await checkIsAdmin(user.id);
     if (!isAdmin) {
       await client.auth.signOut();
-      errEl.textContent = "???? ??????? ?? ???????? ???????????????.";
+      if (errEl) errEl.textContent = "???? ??????? ?? ???????? ???????????????.";
       return;
     }
     state.currentUser = user;
@@ -159,7 +167,7 @@ async function handleLoginSubmit(event) {
     showToast("???? ????????");
   } catch (e) {
     console.error(e);
-    errEl.textContent = "?????? ?????: " + (e && e.message ? e.message : "??????????? ??????");
+    if (errEl) errEl.textContent = "?????? ?????: " + (e && e.message ? e.message : "??????????? ??????");
   }
 }
 async function handleLogout() {
@@ -652,18 +660,21 @@ function handleTabKeydown(event) {
 
 /* LOAD / BIND / INIT */
 async function loadAllAdminData() {
-  await Promise.all([
-    loadScheduleMonth(state.monthCursor.year, state.monthCursor.month),
-    loadBookings(),
-    loadServices(),
-    loadPromos(),
-    loadReviews(),
-  ]);
-  renderScheduleMatrix();
-  renderBookings();
-  renderServicesEditor();
-  renderPromosEditor();
-  renderReviewsEditor();
+  const tasks = [
+    { name: "??????????", run: async () => { await loadScheduleMonth(state.monthCursor.year, state.monthCursor.month); renderScheduleMatrix(); } },
+    { name: "???????", run: async () => { await loadBookings(); renderBookings(); } },
+    { name: "?????", run: async () => { await loadServices(); renderServicesEditor(); } },
+    { name: "?????", run: async () => { await loadPromos(); renderPromosEditor(); } },
+    { name: "???????", run: async () => { await loadReviews(); renderReviewsEditor(); } },
+  ];
+  for (const task of tasks) {
+    try {
+      await task.run();
+    } catch (e) {
+      console.error("?????? ???????? " + task.name, e);
+      showToast("?? ??????? ????????? ?????? " + task.name);
+    }
+  }
   setActiveTab(state.activeTab);
 }
 
