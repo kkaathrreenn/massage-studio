@@ -189,7 +189,7 @@ function setScheduleDirty(isDirty) {
   status.classList.toggle('is-dirty', state.scheduleDirty);
   status.classList.toggle('is-saved', !state.scheduleDirty);
   const txt = status.querySelector('.save-status__text');
- if (txt) txt.textContent = state.scheduleDirty ? 'Есть несохраненные изменения' : 'Все изменения сохранены';
+  if (txt) txt.textContent = state.scheduleDirty ? 'Есть несохраненные изменения' : 'Все изменения сохранены';
 }
 
 function handleScheduleMatrixChange(event) {
@@ -320,6 +320,8 @@ async function cancelBooking(bookingId) {
     console.error(err);
     showToast('Ошибка при отмене: ' + err.message);
   }
+}
+
 async function handleBookingsListClick(event) {
   const copyBtn = event.target.closest('[data-copy]');
   if (copyBtn) {
@@ -543,6 +545,7 @@ function bindEvents() {
     const del = e.target.closest('[data-action="delete-service"]');
     if (del) deleteService(del.dataset.serviceId);
   });
+
   byId('addPromoBtn').addEventListener('click', addPromo);
   byId('savePromosBtn').addEventListener('click', savePromos);
   byId('promosEditor').addEventListener('input', function (e) {
@@ -578,4 +581,3 @@ function init() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
-
