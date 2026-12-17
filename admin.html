@@ -1,59 +1,241 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <meta name="theme-color" content="#f4f4f2">
-  <title>Управление расписанием</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Панель управления массажной студией">
+  <title>Панель управления — Массажная студия</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261119-2">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js?v=20261118-5"></script>
-  <script src="admin.js?v=20261119-2" defer></script>
+  <link rel="stylesheet" href="admin.css">
 </head>
-<body class="admin-page">
-  <main class="admin-wrap">
-    <header class="admin-header">
-      <div><p class="eyebrow">МАССАЖНАЯ СТУДИЯ</p><h1>Управление расписанием</h1></div>
-      <button class="button button-quiet" id="logout-button" type="button" hidden>Выйти</button>
-    </header>
+<body>
+  <div class="page">
+    <div class="admin">
+      <!-- Header -->
+      <header class="admin-header">
+        <div class="admin-header__brand">
+          <p class="admin-header__eyebrow">МАССАЖНАЯ СТУДИЯ</p>
+          <h1 class="admin-header__title">Панель управления</h1>
+        </div>
+        <div class="admin-header__actions">
+          <button class="btn btn--ghost" type="button" id="logoutBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Выйти</span>
+          </button>
+        </div>
+      </header>
 
-    <section class="login-panel panel" id="login-panel">
-      <h2>Вход администратора</h2>
-      <form id="login-form" class="login-form">
-        <label>Email<input id="login-email" type="email" autocomplete="username" required></label>
-        <label>Пароль<input id="login-password" type="password" autocomplete="current-password" required></label>
-        <button class="button button-primary" type="submit">Войти</button>
-        <p class="form-message" id="login-message" role="status"></p>
-      </form>
-    </section>
+      <section class="card" id="adminLogin" style="max-width:440px;margin:32px auto;">
+        <div class="card__header"><div class="card__header-left"><h2 class="card__title">Вход в админ-панель</h2></div></div>
+        <div class="card__body">
+          <form id="adminLoginForm">
+            <label class="field-label" for="adminEmail">Email</label>
+            <input class="input" id="adminEmail" type="email" autocomplete="username" required>
+            <label class="field-label" for="adminPassword" style="display:block;margin-top:14px;">Пароль</label>
+            <input class="input" id="adminPassword" type="password" autocomplete="current-password" required>
+            <p id="adminLoginError" role="alert" style="color:#A64646;margin-top:12px;"></p>
+            <button class="btn btn--primary" type="submit" style="margin-top:16px;">Войти</button>
+          </form>
+        </div>
+      </section>
+      <div id="adminApp" hidden>
+      <!-- Tabs -->
+      <div class="tabs-bar" aria-label="Разделы панели управления">
+        <nav class="tabs" role="tablist" aria-label="Разделы">
+          <button class="tab is-active" role="tab" aria-selected="true" aria-controls="tab-schedule" id="tabBtn-schedule" data-tab="schedule" type="button">
+            <span class="tab__label">Расписание</span>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-bookings" id="tabBtn-bookings" data-tab="bookings" type="button" tabindex="-1">
+            <span class="tab__label">Записи</span>
+            <span class="tab__badge" id="bookingsCountBadge">0</span>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-services" id="tabBtn-services" data-tab="services" type="button" tabindex="-1">
+            <span class="tab__label">Услуги и прайс</span>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-promos" id="tabBtn-promos" data-tab="promos" type="button" tabindex="-1">
+            <span class="tab__label">Акции</span>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tab-reviews" id="tabBtn-reviews" data-tab="reviews" type="button" tabindex="-1">
+            <span class="tab__label">Отзывы</span>
+          </button>
+        </nav>
+      </div>
 
-    <div id="admin-content" hidden>
-      <section class="panel schedule-admin-panel">
-        <div class="section-heading">
-          <div><h2>Календарь свободных окон</h2><p>Отмеченные ячейки — свободное время. Снятая отметка — занято.</p></div>
-          <div class="month-navigation">
-            <button class="icon-button" id="previous-month" aria-label="Предыдущий месяц" type="button">‹</button>
-            <strong id="month-label">—</strong>
-            <button class="icon-button" id="next-month" aria-label="Следующий месяц" type="button">›</button>
+      <!-- ==================== TAB: SCHEDULE ==================== -->
+      <section class="tab-panel is-active" role="tabpanel" id="tab-schedule" aria-labelledby="tabBtn-schedule" data-tab-panel="schedule">
+        <div class="card">
+          <div class="card__header card__header--schedule">
+            <div class="card__header-left">
+              <h2 class="card__title">Календарь свободных окон</h2>
+              <p class="card__subtitle">Отмеченные ячейки — свободное время, снятые галочки — занято</p>
+            </div>
+            <div class="card__header-right">
+              <div class="month-picker" aria-label="Переключение месяца">
+                <button class="month-picker__btn" type="button" id="prevMonthBtn" aria-label="Предыдущий месяц">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <span class="month-picker__label" id="monthLabel">Декабрь 2026 г.</span>
+                <button class="month-picker__btn" type="button" id="nextMonthBtn" aria-label="Следующий месяц">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="table-scroll" role="region" aria-label="Расписание: даты по горизонтали, время по вертикали" tabindex="0">
-          <table class="schedule-table" id="schedule-table" aria-label="Календарь свободных окон"></table>
-        </div>
-        <div class="table-footer">
-          <span class="form-message" id="schedule-message" role="status">Изменения не сохранены, пока вы не нажмёте кнопку.</span>
-          <button class="button button-primary" id="save-schedule" type="button">Сохранить изменения</button>
+
+          <div class="card__body card__body--flush-top">
+            <div class="schedule-matrix-wrap">
+              <table class="schedule-matrix" id="scheduleMatrix">
+                <!-- Rendered by JS -->
+              </table>
+            </div>
+          </div>
+
+          <div class="card__footer">
+            <div class="save-status" id="scheduleSaveStatus">
+              <span class="save-status__dot" aria-hidden="true"></span>
+              <span class="save-status__text">Все изменения сохранены</span>
+            </div>
+            <button class="btn btn--primary" type="button" id="saveScheduleBtn">Сохранить изменения</button>
+          </div>
         </div>
       </section>
 
+      <!-- ==================== TAB: BOOKINGS ==================== -->
+      <section class="tab-panel" role="tabpanel" id="tab-bookings" aria-labelledby="tabBtn-bookings" data-tab-panel="bookings" hidden>
+        <div class="card">
+          <div class="card__header card__header--bookings">
+            <div class="card__header-left">
+              <h2 class="card__title">Записи клиентов</h2>
+              <p class="card__subtitle">Управляйте заявками, подтверждайте детали и освобождайте слоты при отмене</p>
+            </div>
+            <div class="card__header-right">
+              <div class="filters" aria-label="Фильтр записей">
+                <button class="filter-btn is-active" type="button" data-booking-filter="all">Все</button>
+                <button class="filter-btn" type="button" data-booking-filter="upcoming">Предстоящие</button>
+                <button class="filter-btn" type="button" data-booking-filter="couple">Для двоих</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card__body">
+            <div class="bookings-list" id="bookingsList">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: SERVICES ==================== -->
+      <section class="tab-panel" role="tabpanel" id="tab-services" aria-labelledby="tabBtn-services" data-tab-panel="services" hidden>
+        <div class="card">
+          <div class="card__header">
+            <div class="card__header-left">
+              <h2 class="card__title">Услуги и прайс</h2>
+              <p class="card__subtitle">Редактируйте названия, длительность и стоимость услуг</p>
+            </div>
+          </div>
+
+          <div class="card__body">
+            <div class="table-editor">
+              <div class="table-editor__head services-head">
+                <div class="table-editor__th">Название услуги</div>
+                <div class="table-editor__th">Длительность</div>
+                <div class="table-editor__th">Цена, ₽</div>
+                <div class="table-editor__th table-editor__th--actions"></div>
+              </div>
+              <div class="table-editor__body" id="servicesEditor">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="card__footer card__footer--split">
+            <button class="btn btn--secondary" type="button" id="addServiceBtn">
+              <span class="btn__plus" aria-hidden="true">+</span>
+              <span>Добавить услугу</span>
+            </button>
+            <div class="card__footer-right">
+              <span class="inline-save-hint" id="servicesSaveHint" aria-live="polite"></span>
+              <button class="btn btn--primary" type="button" id="saveServicesBtn">Сохранить изменения</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: PROMOS ==================== -->
+      <section class="tab-panel" role="tabpanel" id="tab-promos" aria-labelledby="tabBtn-promos" data-tab-panel="promos" hidden>
+        <div class="card">
+          <div class="card__header">
+            <div class="card__header-left">
+              <h2 class="card__title">Акции</h2>
+              <p class="card__subtitle">Обновляйте условия и описания акций для страницы сайта</p>
+            </div>
+          </div>
+
+          <div class="card__body">
+            <div class="promo-editor-list" id="promosEditor">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="card__footer card__footer--split">
+            <button class="btn btn--secondary" type="button" id="addPromoBtn">
+              <span class="btn__plus" aria-hidden="true">+</span>
+              <span>Добавить акцию</span>
+            </button>
+            <div class="card__footer-right">
+              <span class="inline-save-hint" id="promosSaveHint" aria-live="polite"></span>
+              <button class="btn btn--primary" type="button" id="savePromosBtn">Сохранить изменения</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: REVIEWS ==================== -->
+      <section class="tab-panel" role="tabpanel" id="tab-reviews" aria-labelledby="tabBtn-reviews" data-tab-panel="reviews" hidden>
+        <div class="card">
+          <div class="card__header">
+            <div class="card__header-left">
+              <h2 class="card__title">Отзывы</h2>
+              <p class="card__subtitle">Редактируйте и модерируйте отзывы, которые отображаются на сайте</p>
+            </div>
+          </div>
+
+          <div class="card__body">
+            <div class="reviews-editor-list" id="reviewsEditor">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="card__footer card__footer--split">
+            <div class="card__footer-left">
+              <span class="muted-note">Новые отзывы добавляются клиентами на сайте.</span>
+            </div>
+            <div class="card__footer-right">
+              <span class="inline-save-hint" id="reviewsSaveHint" aria-live="polite"></span>
+              <button class="btn btn--primary" type="button" id="saveReviewsBtn">Сохранить изменения</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
     </div>
-    <p class="global-message" id="global-message" role="status"></p>
-  </main>
+  </div>
+
+  <!-- Toast / feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>

@@ -1,41 +1,349 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080808">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <meta name="description" content="Свободные окна для записи на массаж">
-  <title>Свободные окна — массаж</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Массаж на дому в Санкт-Петербурге, м. Парнас. Классический массаж, массаж лица, спины, шейно-воротниковой зоны. Запись онлайн.">
+  <title>Массаж на дому | Санкт-Петербург, м. Парнас</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261118-4">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js?v=20261118-4"></script>
-  <script src="script.js?v=20261118-4" defer></script>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="public-page">
-  <div class="background-image" aria-hidden="true"></div>
-  <main class="public-shell">
-    <div class="availability-label">Свободные окна</div>
-    <section class="schedule-card" aria-label="Расписание массажа">
-      <div class="date-navigation">
-        <button class="date-arrow" id="previous-day" aria-label="Предыдущий день" type="button">‹</button>
-        <div class="date-copy">
-          <div class="selected-date" id="selected-date">—</div>
-          <div class="weekday" id="weekday">—</div>
+<body>
+  <!-- Fixed background -->
+  <div class="page-bg" aria-hidden="true">
+    <div class="page-bg__image"></div>
+    <div class="page-bg__overlay"></div>
+  </div>
+
+  <div class="app" id="app">
+    <!-- ==================== HOME ==================== -->
+    <section class="screen screen--active screen--home" id="screen-home" data-screen="home">
+      <div class="home">
+        <div class="home__hero">
+          <p class="home__city">Санкт-Петербург</p>
+          <h1 class="home__title">МАССАЖ НА ДОМУ</h1>
+          <p class="home__metro">М. Парнас</p>
         </div>
-        <button class="date-arrow" id="next-day" aria-label="Следующий день" type="button">›</button>
+
+        <nav class="home__nav" aria-label="Основная навигация">
+          <button class="pill-btn home__btn" data-nav="services" type="button">Услуги</button>
+          <button class="pill-btn home__btn" data-nav="promos" type="button">Акции</button>
+          <button class="pill-btn home__btn" data-nav="schedule" type="button">Запись</button>
+          <button class="pill-btn home__btn" data-nav="about" type="button">О мастере</button>
+        </nav>
       </div>
-      <div class="slots-grid" id="slots-grid" aria-live="polite">
-        <span class="loading-text">Загрузка расписания…</span>
-      </div>
-      <p class="schedule-error" id="schedule-error" role="status" hidden>Не удалось загрузить расписание. Попробуйте обновить страницу.</p>
     </section>
-    <a class="booking-button" href="https://t.me/chexx_xx" target="_blank" rel="noopener noreferrer">Записаться</a>
-  </main>
+
+    <!-- ==================== SERVICES ==================== -->
+    <section class="screen" id="screen-services" data-screen="services" aria-hidden="true">
+      <div class="screen__inner">
+        <header class="screen-header">
+          <button class="back-btn" type="button" data-nav="home" aria-label="На главную">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h2 class="screen-header__title">УСЛУГИ</h2>
+          <span class="screen-header__spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="screen__content screen__content--centered">
+          <div class="services-table" id="servicesTable" aria-label="Список услуг">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <footer class="screen-footer">
+          <button class="text-cta" type="button" data-nav="booking">
+            <span>Записаться</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== PROMOS ==================== -->
+    <section class="screen" id="screen-promos" data-screen="promos" aria-hidden="true">
+      <div class="screen__inner">
+        <header class="screen-header">
+          <button class="back-btn" type="button" data-nav="home" aria-label="На главную">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h2 class="screen-header__title">АКЦИИ</h2>
+          <span class="screen-header__spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="screen__content">
+          <div class="promo-list" id="promoList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <footer class="screen-footer">
+          <button class="text-cta" type="button" data-nav="booking">
+            <span>Записаться</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== SCHEDULE ==================== -->
+    <section class="screen" id="screen-schedule" data-screen="schedule" aria-hidden="true">
+      <div class="screen__inner">
+        <header class="screen-header">
+          <button class="back-btn" type="button" data-nav="home" aria-label="На главную">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h2 class="screen-header__title">РАСПИСАНИЕ</h2>
+          <span class="screen-header__spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="screen__content">
+          <div class="schedule-picker-anchor">
+            <input type="date" id="scheduleDatePicker" class="schedule-date-input" aria-label="Выбрать дату">
+          </div>
+          <div class="schedule" id="scheduleList" aria-label="Расписание на ближайшие дни">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <footer class="screen-footer">
+          <button class="text-cta" type="button" data-nav="booking">
+            <span>Записаться</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT ==================== -->
+    <section class="screen" id="screen-about" data-screen="about" aria-hidden="true">
+      <div class="screen__inner">
+        <header class="screen-header">
+          <button class="back-btn" type="button" data-nav="home" aria-label="На главную">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h2 class="screen-header__title">О МАСТЕРЕ</h2>
+          <span class="screen-header__spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="screen__content">
+          <div class="about">
+            <div class="about__top">
+              <div class="about__photo-wrap">
+                <div class="about__photo" aria-label="Фото мастера">
+                  <svg class="about__photo-placeholder" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <circle cx="32" cy="24" r="10" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+                    <path d="M14 54c2-9 10-14 18-14s16 5 18 14" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="about__intro">
+                <p class="about__text about__text--right">
+                  Меня зовут Александра. Я практикую массаж более 6 лет и помогаю клиентам снять напряжение, вернуть лёгкость в теле и почувствовать заботу о себе в комфортной домашней обстановке.
+                </p>
+              </div>
+            </div>
+
+            <div class="about__body">
+              <p class="about__text">
+                В своей практике сочетаю классические техники массажа с бережной, внимательной работой над зажатыми зонами. Для меня важно не просто проработать мышцы, но и создать атмосферу, в которой можно расслабиться и восстановить силы.
+              </p>
+              <p class="about__text">
+                Подхожу к каждому клиенту индивидуально: учитываю самочувствие, образ жизни и ваши пожелания, чтобы сеанс был максимально полезным и комфортным.
+              </p>
+            </div>
+          </div>
+
+          <div class="reviews">
+            <div class="reviews__header">
+              <h3 class="reviews__title">ОТЗЫВЫ</h3>
+              <button class="reviews__add-btn" type="button" id="openReviewModal" aria-label="Добавить отзыв" aria-haspopup="dialog">
+                <span aria-hidden="true">+</span>
+              </button>
+            </div>
+            <div class="reviews__divider"></div>
+            <div class="reviews__list" id="reviewsList">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOOKING ==================== -->
+    <section class="screen" id="screen-booking" data-screen="booking" aria-hidden="true">
+      <div class="screen__inner">
+        <header class="screen-header">
+          <button class="back-btn" type="button" data-nav="schedule" aria-label="Назад к расписанию">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h2 class="screen-header__title">ЗАПИСЬ</h2>
+          <span class="screen-header__spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="screen__content">
+          <form class="booking-form" id="bookingForm" novalidate>
+            <!-- Toggle -->
+            <div class="booking-form__toggle-row">
+              <label class="switch" for="forTwoToggle">
+                <input class="switch__input" type="checkbox" id="forTwoToggle" name="forTwo">
+                <span class="switch__track" aria-hidden="true">
+                  <span class="switch__thumb"></span>
+                </span>
+                <span class="switch__label">Для двоих</span>
+              </label>
+            </div>
+
+            <!-- Guest 1 / Single name -->
+            <div class="form-row" id="rowNameSingle">
+              <label class="form-label" for="guestName">ФИО</label>
+              <div class="form-field">
+                <input class="input-pill" type="text" id="guestName" name="guestName" placeholder="Иванов Иван Иванович" autocomplete="name">
+              </div>
+            </div>
+
+            <!-- Two guests (hidden by default) -->
+            <div class="booking-form__guests" id="guestsBlock" aria-hidden="true">
+              <div class="form-row">
+                <label class="form-label" for="guestName1">ФИО гость 1</label>
+                <div class="form-field">
+                  <input class="input-pill" type="text" id="guestName1" name="guestName1" placeholder="Иванов Иван Иванович" autocomplete="off">
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="guestName2">ФИО гость 2</label>
+                <div class="form-field">
+                  <input class="input-pill" type="text" id="guestName2" name="guestName2" placeholder="Иванов Иван Иванович" autocomplete="off">
+                </div>
+              </div>
+            </div>
+
+            <!-- Service -->
+            <div class="form-row">
+              <label class="form-label" for="serviceSelect">Услуга</label>
+              <div class="form-field">
+                <div class="select-wrap" id="serviceSelectWrap">
+                  <select class="input-pill input-pill--select" id="serviceSelect" name="service">
+                    <option value="" disabled selected>Выберите услугу</option>
+                    <!-- Options rendered by JS -->
+                  </select>
+                  <span class="select-wrap__arrow" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </div>
+                <p class="field-note" id="serviceNote" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <!-- Date & time -->
+            <div class="form-row">
+              <label class="form-label" for="slotSelect">Дата и время</label>
+              <div class="form-field">
+                <div class="select-wrap" id="slotSelectWrap">
+                  <select class="input-pill input-pill--select" id="slotSelect" name="slot">
+                    <option value="" disabled selected>Выберите дату</option>
+                    <!-- Options rendered by JS -->
+                  </select>
+                  <span class="select-wrap__arrow" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </div>
+                <p class="field-note" id="slotNote" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="form-row">
+              <label class="form-label" for="contactInput">Способ связи</label>
+              <div class="form-field">
+                <input class="input-pill" type="text" id="contactInput" name="contact" placeholder="Телеграм, @username" autocomplete="off">
+              </div>
+            </div>
+
+            <!-- Comment -->
+            <div class="form-group">
+              <label class="form-label form-label--block" for="commentInput">Комментарий</label>
+              <textarea class="input-area" id="commentInput" name="comment" rows="5" placeholder="Жалобы, хронические заболевания, травмы и операции, аллергии..."></textarea>
+            </div>
+
+            <p class="form-error" id="formError" role="status" aria-live="polite"></p>
+
+            <div class="booking-form__submit">
+              <button class="pill-btn pill-btn--solid" type="submit">Записаться</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== REVIEW MODAL ==================== -->
+  <div class="modal" id="reviewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal__backdrop" id="reviewModalBackdrop"></div>
+    <div class="modal__panel glass-card">
+      <div class="modal__header">
+        <h3 class="modal__title" id="reviewModalTitle">НОВЫЙ ОТЗЫВ</h3>
+        <button class="modal__close" type="button" id="closeReviewModal" aria-label="Закрыть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <form class="modal__form" id="reviewForm" novalidate>
+        <label class="form-label form-label--block" for="reviewName">Ваше имя</label>
+        <input class="input-pill input-pill--full" type="text" id="reviewName" name="reviewName" placeholder="Как вас зовут?" autocomplete="name">
+
+        <label class="form-label form-label--block" for="reviewText" style="margin-top: 14px;">Текст отзыва</label>
+        <textarea class="input-area" id="reviewText" name="reviewText" rows="4" placeholder="Поделитесь впечатлениями о массаже"></textarea>
+
+        <p class="form-error" id="reviewError" role="status" aria-live="polite"></p>
+
+        <div class="modal__actions">
+          <button class="pill-btn pill-btn--solid pill-btn--wide" type="submit">Опубликовать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SUCCESS TOAST / MODAL ==================== -->
+  <div class="modal" id="successModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+    <div class="modal__backdrop" id="successModalBackdrop"></div>
+    <div class="modal__panel modal__panel--compact glass-card">
+      <div class="success-card">
+        <div class="success-card__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M8 12.5l2.5 2.5L16 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="success-card__title" id="successModalTitle">Заявка отправлена</h3>
+        <p class="success-card__text" id="successModalText">Мы свяжемся с вами в ближайшее время для подтверждения записи.</p>
+        <button class="pill-btn pill-btn--solid pill-btn--wide" type="button" id="successModalClose">Отлично</button>
+      </div>
+    </div>
+  </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
+
