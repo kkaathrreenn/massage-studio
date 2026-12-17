@@ -1,153 +1,9 @@
-/**
- * Massage studio landing page
- * --------------------------------------------------
- * Mock data lives at the top of this file so it can be
- * replaced with Supabase/API calls later without touching
- * the rendering logic.
- */
+/* Supabase-backed public landing page. */
 
-/* =========================================
-   MOCK DATA (replace with Supabase later)
-========================================= */
-
-let SERVICES = [
-  {
-    id: 'classic',
-    name: 'Классический массаж',
-    duration: '60 мин',
-    durationMinutes: 60,
-    price: 3000,
-    priceLabel: '3 000 ₽',
-  },
-  {
-    id: 'face',
-    name: 'Массаж лица',
-    duration: '30 мин',
-    durationMinutes: 30,
-    price: 1500,
-    priceLabel: '1 500 ₽',
-  },
-  {
-    id: 'back',
-    name: 'Массаж спины',
-    duration: '30 мин',
-    durationMinutes: 30,
-    price: 1500,
-    priceLabel: '1 500 ₽',
-  },
-  {
-    id: 'neck',
-    name: 'Шейно-воротниковая зона',
-    duration: '30 мин',
-    durationMinutes: 30,
-    price: 1500,
-    priceLabel: '1 500 ₽',
-  },
-  {
-    id: 'course-10',
-    name: 'Курс классического массажа (10 сеансов)',
-    duration: '',
-    durationMinutes: null,
-    price: 25500,
-    priceLabel: '25 500 ₽',
-  },
-];
-
-let PROMOS = [
-  {
-    id: 'promo-first',
-    title: 'СКИДКА 10% НА ПЕРВОЕ ПОСЕЩЕНИЕ',
-    text: '2700Р вместо 3000Р при первичной записи на классический массаж.',
-  },
-  {
-    id: 'promo-friend',
-    title: 'ПРИВЕДИ ДРУГА',
-    text: 'Приведите с собой друга и получите скидку 50% на массаж. Друг оплачивает свой массаж по прайсу (3000Р), а вы идете со скидкой 50% (за 1500Р).',
-  },
-  {
-    id: 'promo-review',
-    title: 'СКИДКА ЗА ОТЗЫВ',
-    text: 'Оставьте отзыв о массаже сразу после сеанса (пока не ушли из кабинета) и получите моментальную скидку 10% на следующий сеанс.',
-  },
-];
-
-// Schedule for the demo. Times are stored as strings "HH:MM".
-// isBooked marks unavailable slots. The booking form uses the same data.
-let SCHEDULE = [
-  {
-    id: '2026-12-16',
-    label: '16 декабря, ср',
-    slots: [
-      { time: '12:00', isBooked: false },
-      { time: '13:00', isBooked: true },
-      { time: '14:00', isBooked: false },
-      { time: '15:00', isBooked: true },
-      { time: '16:00', isBooked: false },
-      { time: '17:00', isBooked: false },
-      { time: '18:00', isBooked: true },
-      { time: '19:00', isBooked: false },
-      { time: '20:00', isBooked: false },
-      { time: '20:30', isBooked: true },
-    ],
-  },
-  {
-    id: '2026-12-17',
-    label: '17 декабря, чт',
-    slots: [
-      { time: '12:00', isBooked: true },
-      { time: '13:00', isBooked: false },
-      { time: '14:00', isBooked: false },
-      { time: '15:00', isBooked: false },
-      { time: '16:00', isBooked: true },
-      { time: '17:00', isBooked: false },
-      { time: '18:00', isBooked: false },
-      { time: '19:00', isBooked: true },
-      { time: '20:00', isBooked: false },
-      { time: '20:30', isBooked: false },
-    ],
-  },
-  {
-    id: '2026-12-18',
-    label: '18 декабря, пт',
-    slots: [
-      { time: '12:00', isBooked: false },
-      { time: '13:00', isBooked: false },
-      { time: '14:00', isBooked: true },
-      { time: '15:00', isBooked: false },
-      { time: '16:00', isBooked: false },
-      { time: '17:00', isBooked: true },
-      { time: '18:00', isBooked: false },
-      { time: '19:00', isBooked: false },
-      { time: '20:00', isBooked: true },
-      { time: '20:30', isBooked: false },
-    ],
-  },
-];
-
-// Slot index rules for "for two" mode (needs two adjacent slots).
-// Last two slots (20:00, 20:30) are not offered for couples.
-const COUPLE_MAX_START_INDEX = 7; // index of 19:00 in a 10-slot day (0-based)
-
-let REVIEWS = [
-  {
-    id: 'r1',
-    name: 'Анна',
-    date: '02.12.2026',
-    text: 'Очень комфортный и бережный массаж. После сеанса ушло напряжение в спине и шее, появилось ощущение лёгкости. Атмосфера спокойная и приятная.',
-  },
-  {
-    id: 'r2',
-    name: 'Марина',
-    date: '25.11.2026',
-    text: 'Понравился индивидуальный подход и внимание к моим пожеланиям. Всё прошло расслабленно, деликатно и очень профессионально.',
-  },
-  {
-    id: 'r3',
-    name: 'Екатерина',
-    date: '18.11.2026',
-    text: 'Прекрасный мастер! После классического массажа почувствовала себя обновлённой. Обязательно запишусь ещё.',
-  },
-];
+let SERVICES = [];
+let PROMOS = [];
+let SCHEDULE = [];
+let REVIEWS = [];
 
 /* =========================================
    STATE
@@ -156,7 +12,7 @@ let REVIEWS = [
 const state = {
   activeScreen: 'home',
   forTwo: false,
-  scheduleStartDate: '2026-12-16',
+  scheduleStartDate: toISODateLocal(new Date()),
 };
 
 /* =========================================
@@ -187,60 +43,6 @@ function getServiceById(id) {
   return SERVICES.find((service) => service.id === id) || null;
 }
 
-function getScheduleDay(dayId) {
-  return SCHEDULE.find((day) => day.id === dayId) || null;
-}
-
-function getSlot(dayId, time) {
-  const day = getScheduleDay(dayId);
-  if (!day) return null;
-  return day.slots.find((slot) => slot.time === time) || null;
-}
-
-function getSlotIndex(dayId, time) {
-  const day = getScheduleDay(dayId);
-  if (!day) return -1;
-  return day.slots.findIndex((slot) => slot.time === time);
-}
-
-function isSlotFree(dayId, time) {
-  const slot = getSlot(dayId, time);
-  return Boolean(slot && !slot.isBooked);
-}
-
-function isCoupleSlotAvailable(dayId, time) {
-  const day = getScheduleDay(dayId);
-  if (!day) return false;
-  const index = day.slots.findIndex((slot) => slot.time === time);
-  if (index < 0) return false;
-  if (index > COUPLE_MAX_START_INDEX) return false;
-  const first = day.slots[index];
-  const second = day.slots[index + 1];
-  return Boolean(first && second && !first.isBooked && !second.isBooked);
-}
-
-function getAvailableSlots(forTwo) {
-  // Ensure the currently displayed window exists (and any other existing days remain bookable).
-  getScheduleWindow(state.scheduleStartDate, 3);
-
-  const result = [];
-  SCHEDULE.forEach((day) => {
-    day.slots.forEach((slot) => {
-      const available = forTwo ? isCoupleSlotAvailable(day.id, slot.time) : !slot.isBooked;
-      if (available) {
-        result.push({
-          dayId: day.id,
-          dayLabel: day.label,
-          time: slot.time,
-          value: day.id + "|" + slot.time,
-          label: day.label + " ? " + slot.time,
-        });
-      }
-    });
-  });
-  return result;
-}
-
 const DEFAULT_SLOT_TIMES = ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "20:30"];
 const WEEKDAYS_RU = ['вс','пн','вт','ср','чт','пт','сб'];
 const MONTHS_RU_GENITIVE = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -259,47 +61,6 @@ function parseISODateLocal(iso) {
   const m = parts[1] || 1;
   const d = parts[2] || 1;
   return new Date(y, m - 1, d);
-}
-
-function formatScheduleLabel(date) {
-  const day = date.getDate();
-  const month = MONTHS_RU_GENITIVE[date.getMonth()];
-  const weekday = WEEKDAYS_RU[date.getDay()];
-  return day + " " + month + ", " + weekday;
-}
-
-function createDefaultSlots() {
-  return DEFAULT_SLOT_TIMES.map(function (time) {
-    return { time: time, isBooked: false };
-  });
-}
-
-function ensureScheduleDay(isoDate) {
-  let day = getScheduleDay(isoDate);
-  if (day) return day;
-
-  const date = parseISODateLocal(isoDate);
-  day = {
-    id: isoDate,
-    label: formatScheduleLabel(date),
-    slots: createDefaultSlots(),
-  };
-  SCHEDULE.push(day);
-  SCHEDULE.sort(function (a, b) { return a.id.localeCompare(b.id); });
-  return day;
-}
-
-function getScheduleWindow(startIso, count) {
-  const total = typeof count === "number" ? count : 3;
-  const start = parseISODateLocal(startIso);
-  const days = [];
-  for (let i = 0; i < total; i += 1) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    const iso = toISODateLocal(d);
-    days.push(ensureScheduleDay(iso));
-  }
-  return days;
 }
 
 /* =========================================
@@ -415,36 +176,6 @@ function renderServiceOptions() {
   }
 }
 
-function renderSlotOptions() {
-  const select = $('slotSelect');
-  const previousValue = select.value;
-  const available = getAvailableSlots(state.forTwo);
-
-  const placeholder = '<option value="" disabled selected>Выберите дату</option>';
-  const options = available.map((slot) => {
-    return `<option value="${escapeHtml(slot.value)}">${escapeHtml(slot.label)}</option>`;
-  });
-
-  select.innerHTML = [placeholder].concat(options).join('');
-
-  // Keep selection if it's still available under current mode.
-  const stillAvailable = available.some((slot) => slot.value === previousValue);
-  if (stillAvailable) {
-    select.value = previousValue;
-  } else {
-    select.value = '';
-  }
-
-  const note = $('slotNote');
-  if (state.forTwo) {
-    note.textContent = available.length
-      ? 'Для записи вдвоём нужны два свободных слота подряд.'
-      : 'Сейчас нет двух свободных слотов подряд. Выберите другой день позже.';
-  } else {
-    note.textContent = '';
-  }
-}
-
 /* =========================================
    NAVIGATION (SPA)
 ========================================= */
@@ -536,17 +267,6 @@ function syncBookingFormMode() {
   renderSlotOptions();
 }
 
-function getSelectedSlot() {
-  const value = $('slotSelect').value;
-  if (!value) return null;
-  const [dayId, time] = value.split('|');
-  if (!dayId || !time) return null;
-  const day = getScheduleDay(dayId);
-  const slot = getSlot(dayId, time);
-  if (!day || !slot) return null;
-  return { dayId, dayLabel: day.label, time, value };
-}
-
 function validateBookingForm() {
   const isForTwo = state.forTwo;
   const nameSingle = $('guestName').value.trim();
@@ -563,7 +283,7 @@ function validateBookingForm() {
     if (!nameSingle) return 'Укажите ваше ФИО.';
   }
 
-  if (!serviceId) return 'Выберите услугу.';
+  if (!serviceId && !isForTwo) return 'Выберите услугу.';
   if (!slotValue) return 'Выберите дату и время.';
   if (!contact) return 'Укажите способ связи.';
 
@@ -583,66 +303,12 @@ function validateBookingForm() {
   return '';
 }
 
-function markSlotsAsBooked(dayId, startTime, count) {
-  const day = getScheduleDay(dayId);
-  if (!day) return;
-  const startIndex = day.slots.findIndex((slot) => slot.time === startTime);
-  if (startIndex < 0) return;
-
-  for (let i = 0; i < count; i += 1) {
-    const slot = day.slots[startIndex + i];
-    if (slot) slot.isBooked = true;
-  }
-}
-
 function buildSuccessMessage(details) {
   const { isForTwo, dayLabel, time, serviceName, nextTime } = details;
   if (isForTwo && nextTime) {
     return `Вы записаны на ${dayLabel}, ${time}–${nextTime}. Услуга: ${serviceName} (для двоих). Мы свяжемся с вами для подтверждения.`;
   }
   return `Вы записаны на ${dayLabel}, ${time}. Услуга: ${serviceName}. Мы свяжемся с вами для подтверждения.`;
-}
-
-function handleBookingSubmit(event) {
-  event.preventDefault();
-
-  const errorEl = $('formError');
-  errorEl.textContent = '';
-
-  const error = validateBookingForm();
-  if (error) {
-    errorEl.textContent = error;
-    return;
-  }
-
-  const isForTwo = state.forTwo;
-  const selected = getSelectedSlot();
-  const service = getServiceById($('serviceSelect').value);
-
-  if (!selected || !service) {
-    errorEl.textContent = 'Не удалось оформить запись. Проверьте данные.';
-    return;
-  }
-
-  const day = getScheduleDay(selected.dayId);
-  const startIndex = getSlotIndex(selected.dayId, selected.time);
-  const nextSlot = isForTwo && day ? day.slots[startIndex + 1] : null;
-
-  markSlotsAsBooked(selected.dayId, selected.time, isForTwo ? 2 : 1);
-
-  renderSchedule();
-  renderSlotOptions();
-
-  const message = buildSuccessMessage({
-    isForTwo,
-    dayLabel: selected.dayLabel,
-    time: selected.time,
-    nextTime: nextSlot ? nextSlot.time : null,
-    serviceName: service.name,
-  });
-
-  openSuccessModal(message);
-  resetBookingForm({ keepMode: true });
 }
 
 function resetBookingForm({ keepMode = true } = {}) {
@@ -697,41 +363,6 @@ function closeReviewModal() {
   if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
     lastFocusedBeforeModal.focus({ preventScroll: true });
   }
-}
-
-function handleReviewSubmit(event) {
-  event.preventDefault();
-  const nameEl = $('reviewName');
-  const textEl = $('reviewText');
-  const errorEl = $('reviewError');
-
-  const name = nameEl.value.trim();
-  const text = textEl.value.trim();
-
-  errorEl.textContent = '';
-
-  if (!name) {
-    errorEl.textContent = 'Пожалуйста, укажите ваше имя.';
-    nameEl.focus();
-    return;
-  }
-
-  if (!text) {
-    errorEl.textContent = 'Пожалуйста, напишите текст отзыва.';
-    textEl.focus();
-    return;
-  }
-
-  const newReview = {
-    id: `r${Date.now()}`,
-    name,
-    date: formatDateDMY(new Date()),
-    text,
-  };
-
-  REVIEWS.unshift(newReview);
-  renderReviews();
-  closeReviewModal();
 }
 
 /* =========================================
@@ -886,7 +517,7 @@ function getSlotIndex(dayId,time){const d=getScheduleDay(dayId);return d?d.slots
 function isSlotFree(dayId,time){return Boolean(getSlot(dayId,time)&&!getSlot(dayId,time).isBooked);}
 function isCoupleSlotAvailable(dayId,time){const i=getSlotIndex(dayId,time),d=getScheduleDay(dayId);return i>=0&&i<=7&&Boolean(d?.slots[i]&&!d.slots[i].isBooked&&d.slots[i+1]&&!d.slots[i+1].isBooked);}
 function getAvailableSlots(forTwo){
-  const days=getScheduleWindow(state.scheduleStartDate, Math.max(3, Math.ceil((90)/1)));
+  const days=getScheduleWindow(state.scheduleStartDate, 3);
   const result=[];
   days.forEach(day=>day.slots.forEach(slot=>{
     if(forTwo?isCoupleSlotAvailable(day.id,slot.time):!slot.isBooked)
@@ -906,38 +537,60 @@ function renderSlotOptions(){
  $('slotNote').textContent=state.forTwo?'Для записи вдвоём нужны два свободных слота подряд.':'';
 }
 function getSelectedSlot(){const [dayId,time]=($('slotSelect').value||'').split('|');const d=getScheduleDay(dayId);return d&&time?{dayId,time,dayLabel:d.label,value:dayId+'|'+time}:null;}
-async function handleBookingSubmit(event){
- event.preventDefault();const err=$('formError');err.textContent='';
- const message=validateBookingForm();if(message){err.textContent=message;return;}
- const selected=getSelectedSlot(),two=state.forTwo,service=getServiceById($('serviceSelect').value);
- const i=getSlotIndex(selected.dayId,selected.time),day=getScheduleDay(selected.dayId);
- const times=two?[day.slots[i].time,day.slots[i+1].time]:[selected.time];
- const free=day.slots.filter(x=>times.includes(x.time)&&!x.isBooked).length===times.length;
- if(!free){err.textContent='Это время уже занято. Обновите расписание и выберите другое.';return;}
- const payload={slot_date:selected.dayId,slot_time:selected.time,second_slot_time:two?times[1]:null,is_for_two:two,guest1_name:two?$('guestName1').value.trim():$('guestName').value.trim(),guest2_name:two?$('guestName2').value.trim():null,service_title:service.name,contact:$('contactInput').value.trim(),comment:$('commentInput').value.trim()||null};
- const {data:currentDay,error:readError}=await studioClient.from('schedule_days').select('available_slots').eq('day',selected.dayId).maybeSingle();
- if(readError){err.textContent='Не удалось проверить расписание: '+readError.message;return;}
- const currentFree=Array.isArray(currentDay?.available_slots)?currentDay.available_slots:[];
- if(!times.every(t=>currentFree.includes(t))){err.textContent='Это время только что заняли. Выберите другое.';await refreshSchedule();renderSlotOptions();return;}
- const remaining=currentFree.filter(t=>!times.includes(t));
- const {data:row,error:reserveError}=await studioClient.from('schedule_days')
-   .update({available_slots:remaining,updated_at:new Date().toISOString()})
-   .eq('day',selected.dayId).contains('available_slots',times).select('day').maybeSingle();
- if(reserveError){err.textContent='Не удалось обновить расписание: '+reserveError.message;return;}
- if(!row){err.textContent='Это время только что заняли. Выберите другое.';await refreshSchedule();renderSlotOptions();return;}
- const {error:insertError}=await studioClient.from('bookings').insert(payload);
- if(insertError){
-   const {data:latest}=await studioClient.from('schedule_days').select('available_slots').eq('day',selected.dayId).maybeSingle();
-   const restore=new Set(Array.isArray(latest?.available_slots)?latest.available_slots:[]);times.forEach(t=>restore.add(t));
-   await studioClient.from('schedule_days').update({available_slots:DEFAULT_SLOT_TIMES.filter(t=>restore.has(t)),updated_at:new Date().toISOString()}).eq('day',selected.dayId);
-   err.textContent='Не удалось сохранить запись: '+insertError.message;await refreshSchedule();renderSlotOptions();return;
- }
- await refreshSchedule();renderSlotOptions();
- const next=two?times[1]:null;openSuccessModal(buildSuccessMessage({isForTwo:two,dayLabel:selected.dayLabel,time:selected.time,nextTime:next,serviceName:service.name}));
- resetBookingForm({keepMode:true});
+async function handleBookingSubmit(event) {
+  event.preventDefault();
+  const err = $('formError');
+  err.textContent = '';
+  const validation = validateBookingForm();
+  if (validation) { err.textContent = validation; return; }
+  if (!studioClient) { err.textContent = 'Нет подключения к базе данных.'; return; }
+
+  const selected = getSelectedSlot();
+  const isForTwo = state.forTwo;
+  const service = isForTwo
+    ? SERVICES.find(item => item.name === 'Классический массаж')
+    : getServiceById($('serviceSelect').value);
+  if (!selected || !service) { err.textContent = 'Не удалось определить услугу или время.'; return; }
+
+  const day = getScheduleDay(selected.dayId);
+  const index = getSlotIndex(selected.dayId, selected.time);
+  const times = isForTwo ? [day?.slots[index]?.time, day?.slots[index + 1]?.time] : [selected.time];
+  if (times.some(time => !time)) { err.textContent = 'Недостаточно свободных соседних слотов.'; return; }
+
+  const booking = {
+    slot_date: selected.dayId,
+    slot_time: selected.time,
+    second_slot_time: isForTwo ? times[1] : null,
+    is_for_two: isForTwo,
+    guest1_name: isForTwo ? $('guestName1').value.trim() : $('guestName').value.trim(),
+    guest2_name: isForTwo ? $('guestName2').value.trim() : null,
+    service_title: service.name,
+    contact: $('contactInput').value.trim(),
+    comment: $('commentInput').value.trim() || null
+  };
+
+  const { error } = await studioClient.rpc('create_booking_atomic', { p_booking: booking });
+  if (error) {
+    err.textContent = error.message.includes('SLOT_UNAVAILABLE')
+      ? 'Это время только что заняли. Выберите другое.'
+      : 'Не удалось оформить запись: ' + error.message;
+    try { await refreshSchedule(); renderSchedule(); renderSlotOptions(); } catch (refreshError) { console.error(refreshError); }
+    return;
+  }
+
+  await refreshSchedule();
+  renderSchedule();
+  renderSlotOptions();
+  openSuccessModal(buildSuccessMessage({
+    isForTwo, dayLabel: selected.dayLabel, time: selected.time,
+    nextTime: isForTwo ? times[1] : null, serviceName: service.name
+  }));
+  resetBookingForm({ keepMode: true });
 }
+
 async function handleReviewSubmit(event){
  event.preventDefault();const name=$('reviewName').value.trim(),content=$('reviewText').value.trim(),err=$('reviewError');err.textContent='';
+ if(!studioClient){err.textContent='Нет подключения к базе данных.';return;}
  if(!name){err.textContent='Пожалуйста, укажите ваше имя.';return;}if(!content){err.textContent='Пожалуйста, напишите текст отзыва.';return;}
  const review_date=formatDateDMY(new Date());
  const {data,error}=await studioClient.from('reviews').insert({author_name:name,review_date,content}).select().single();

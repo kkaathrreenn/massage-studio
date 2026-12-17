@@ -1,5 +1,5 @@
 window.SUPABASE_CONFIG = {
-  url: 'https://otseqztskhkocwomdigq.supabase.co',
+  url: 'https://supabase.co',
   publishableKey: 'sb_publishable_R516nMqHJO5H21ZJ3Vc_Bw_egYAa3gL'
 };
 window.createStudioSupabase = function () {

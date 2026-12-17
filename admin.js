@@ -1,42 +1,10 @@
-/**
- * Admin cabinet (frontend only, mock data).
- * Clean structure: config/mock data, state, utilities, schedule, bookings, editors, tabs/init.
- * No backend connection on this stage.
- */
+/** Supabase-backed admin cabinet: auth, schedule, bookings and content CRUD. */
 
 const SLOT_TIMES = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '20:30'];
 const WEEKDAYS_SHORT_RU = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const MONTHS_RU_GENITIVE = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const MONTHS_RU_NOMINATIVE = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const DEMO_TODAY_ISO = toISODateLocal(new Date());
-
-const INITIAL_SERVICES = [
-  { id: 'svc-1', name: 'Классический массаж', duration: '60 мин', price: 3000 },
-  { id: 'svc-2', name: 'Массаж лица', duration: '30 мин', price: 1500 },
-  { id: 'svc-3', name: 'Массаж спины', duration: '30 мин', price: 1500 },
-  { id: 'svc-4', name: 'Шейно-воротниковая зона', duration: '30 мин', price: 1500 },
-  { id: 'svc-5', name: 'Курс классического массажа (10 сеансов)', duration: '', price: 25500 }
-];
-
-const INITIAL_PROMOS = [
-  { id: 'promo-1', title: 'СКИДКА 10% НА ПЕРВОЕ ПОСЕЩЕНИЕ', text: '2700Р вместо 3000Р при первичной записи на классический массаж.' },
-  { id: 'promo-2', title: 'ПРИВЕДИ ДРУГА', text: 'Приведите с собой друга и получите скидку 50% на массаж. Друг оплачивает свой массаж по прайсу (3000Р), а вы идете со скидкой 50% (за 1500Р).' },
-  { id: 'promo-3', title: 'СКИДКА ЗА ОТЗЫВ', text: 'Оставьте отзыв о массаже сразу после сеанса (пока не ушли из кабинета) и получите моментальную скидку 10% на следующий сеанс.' }
-];
-
-const INITIAL_REVIEWS = [
-  { id: 'rev-1', name: 'Анна', date: '02.12.2026', text: 'Очень комфортный и бережный массаж. После сеанса ушло напряжение в спине и шее, появилось ощущение лёгкости. Атмосфера спокойная и приятная.' },
-  { id: 'rev-2', name: 'Марина', date: '25.11.2026', text: 'Понравился индивидуальный подход и внимание к моим пожеланиям. Всё прошло расслабленно, деликатно и очень профессионально.' },
-  { id: 'rev-3', name: 'Екатерина', date: '18.11.2026', text: 'Прекрасный мастер! После классического массажа почувствовала себя обновлённой. Обязательно запишусь ещё.' }
-];
-
-const INITIAL_BOOKINGS = [
-  { id: 'bk-1001', date: '2026-12-16', time: '16:00', durationSlots: 2, isCouple: true, guest1: 'Иванова Анна Сергеевна', guest2: 'Петрова Мария Олеговна', service: 'Классический массаж', contact: '@anna_ivanova', comment: 'Просьба не использовать ароматические масла. У гость 2 чувствительная кожа.' },
-  { id: 'bk-1002', date: '2026-12-16', time: '13:00', durationSlots: 1, isCouple: false, guest1: 'Смирнов Алексей', guest2: '', service: 'Массаж спины', contact: '+7 (999) 123-45-67', comment: 'Болит поясница после сидячей работы.' },
-  { id: 'bk-1003', date: '2026-12-17', time: '12:00', durationSlots: 1, isCouple: false, guest1: 'Кузнецова Елена', guest2: '', service: 'Массаж лица', contact: 't.me/elena_kuz', comment: '' },
-  { id: 'bk-1004', date: '2026-12-18', time: '14:00', durationSlots: 1, isCouple: false, guest1: 'Дмитрий Волков', guest2: '', service: 'Шейно-воротниковая зона', contact: '@d_volkov', comment: 'Есть напряжение в шее, работа за компьютером.' },
-  { id: 'bk-1005', date: '2026-12-20', time: '18:00', durationSlots: 2, isCouple: true, guest1: 'Морозова Ольга', guest2: 'Морозов Игорь', service: 'Классический массаж', contact: '+7 (921) 555-10-20', comment: 'Хотим записаться вдвоём, подряд.' }
-];
 
 const adminClient = window.createStudioSupabase?.();
 const state = {
@@ -202,7 +170,6 @@ function handleScheduleMatrixChange(event) {
   setSlotAvailability(date, time, checkbox.checked);
   setScheduleDirty(true);
 }
-function saveScheduleChanges() { setScheduleDirty(false); showToast('Расписание сохранено'); }
 function changeMonth(delta) { const next = new Date(state.monthCursor.year, state.monthCursor.month + delta, 1); state.monthCursor = { year: next.getFullYear(), month: next.getMonth() }; renderScheduleMatrix(); }
 
 /* BOOKINGS */
@@ -266,31 +233,6 @@ function setBookingFilter(filter) {
   $$('.filter-btn[data-booking-filter]').forEach((btn) => { const isActive = btn.dataset.bookingFilter === filter; btn.classList.toggle('is-active', isActive); btn.setAttribute('aria-pressed', String(isActive)); });
   renderBookings();
 }
-function cancelBooking(bookingId) {
-  const booking = state.bookings.find((item) => item.id === bookingId);
-  if (!booking) return;
-  const label = formatHumanDateShort(booking.date) + ', ' + getBookingTimeRangeLabel(booking);
-  const who = booking.isCouple ? (booking.guest1 + ' / ' + booking.guest2) : booking.guest1;
-  const ok = window.confirm('Отменить запись?\n\n' + label + '\n' + who);
-  if (!ok) return;
-  state.bookings = state.bookings.filter((item) => item.id !== bookingId);
-  const count = Math.max(1, Number(booking.durationSlots) || 1);
-  const startIndex = getSlotIndex(booking.time);
-  for (let i = 0; i < count; i += 1) {
-    const time = getTimeByIndex(startIndex + i);
-    if (!time) continue;
-    const stillOccupied = state.bookings.some((other) => {
-      if (other.date !== booking.date) return false;
-      const otherStart = getSlotIndex(other.time);
-      const otherCount = Math.max(1, Number(other.durationSlots) || 1);
-      for (let j = 0; j < otherCount; j += 1) { if (getTimeByIndex(otherStart + j) === time) return true; }
-      return false;
-    });
-    if (!stillOccupied) setSlotAvailability(booking.date, time, true);
-  }
-  renderBookings(); renderScheduleMatrix(); setScheduleDirty(true);
-  showToast('Запись отменена, слот освобождён');
-}
 async function handleBookingsListClick(event) {
   const copyBtn = event.target.closest('[data-copy]');
   if (copyBtn) {
@@ -331,7 +273,6 @@ function deleteService(serviceId) { const service = state.services.find((s) => s
 function updateServiceField(serviceId, field, value) { const service = state.services.find((s) => s.id === serviceId); if (!service) return; if (field === 'price') service.price = value === '' ? '' : Number(value); else service[field] = value; markServicesDirty(); }
 function markServicesDirty() { $('servicesSaveHint').textContent = snapshotServices() === state.savedSnapshots.services ? '' : 'Есть несохраненные изменения'; }
 function snapshotServices() { return JSON.stringify(state.services); }
-function saveServices() { state.services = state.services.map((s) => ({ ...s, name: String(s.name || '').trim(), duration: String(s.duration || '').trim(), price: s.price === '' || s.price === null || s.price === undefined ? '' : Number(s.price) })); state.savedSnapshots.services = snapshotServices(); renderServicesEditor(); $('servicesSaveHint').textContent = 'Сохранено'; showToast('Услуги сохранены'); window.setTimeout(() => { if ($('servicesSaveHint').textContent === 'Сохранено') $('servicesSaveHint').textContent = ''; }, 2000); }
 
 /* PROMOS */
 function renderPromosEditor() {
@@ -357,7 +298,6 @@ function deletePromo(promoId) { const promo = state.promos.find((x) => x.id === 
 function updatePromoField(promoId, field, value) { const promo = state.promos.find((x) => x.id === promoId); if (!promo) return; promo[field] = value; markPromosDirty(); }
 function markPromosDirty() { $('promosSaveHint').textContent = snapshotPromos() === state.savedSnapshots.promos ? '' : 'Есть несохраненные изменения'; }
 function snapshotPromos() { return JSON.stringify(state.promos); }
-function savePromos() { state.promos = state.promos.map((p) => ({ ...p, title: String(p.title || '').trim(), text: String(p.text || '').trim() })); state.savedSnapshots.promos = snapshotPromos(); renderPromosEditor(); $('promosSaveHint').textContent = 'Сохранено'; showToast('Акции сохранены'); window.setTimeout(() => { if ($('promosSaveHint').textContent === 'Сохранено') $('promosSaveHint').textContent = ''; }, 2000); }
 
 /* REVIEWS */
 function renderReviewsEditor() {
@@ -381,7 +321,6 @@ function deleteReview(reviewId) { const review = state.reviews.find((r) => r.id 
 function updateReviewField(reviewId, field, value) { const review = state.reviews.find((r) => r.id === reviewId); if (!review) return; review[field] = value; markReviewsDirty(); }
 function markReviewsDirty() { $('reviewsSaveHint').textContent = snapshotReviews() === state.savedSnapshots.reviews ? '' : 'Есть несохраненные изменения'; }
 function snapshotReviews() { return JSON.stringify(state.reviews); }
-function saveReviews() { state.reviews = state.reviews.map((r) => ({ ...r, name: String(r.name || '').trim(), date: String(r.date || '').trim(), text: String(r.text || '').trim() })); state.savedSnapshots.reviews = snapshotReviews(); renderReviewsEditor(); $('reviewsSaveHint').textContent = 'Сохранено'; showToast('Отзывы сохранены'); window.setTimeout(() => { if ($('reviewsSaveHint').textContent === 'Сохранено') $('reviewsSaveHint').textContent = ''; }, 2000); }
 
 /* TABS */
 function setActiveTab(tabName) {
@@ -485,26 +424,28 @@ function saveScheduleChanges(){
  }catch(e){showToast('Ошибка сохранения: '+e.message);console.error(e);}})();
 }
 function getBookingTimeRangeLabel(b){return b.isCouple&&b.secondTime?b.time+' – '+b.secondTime:b.time;}
-async function cancelBooking(bookingId){
- const b=state.bookings.find(x=>x.id===bookingId);if(!b)return;
- if(!confirm('Отменить запись?\n\n'+formatHumanDateShort(b.date)+', '+getBookingTimeRangeLabel(b)+'\n'+b.guest1))return;
- try{
-  const {data:row,error:readError}=await adminClient.from('schedule_days').select('available_slots').eq('day',b.date).maybeSingle();if(readError)throw readError;
-  const free=new Set(Array.isArray(row?.available_slots)?row.available_slots:[]);
-  free.add(b.time);if(b.isCouple&&b.secondTime)free.add(b.secondTime);
-  const {error:deleteError}=await adminClient.from('bookings').delete().eq('id',bookingId);if(deleteError)throw deleteError;
-  const {error:updateError}=await adminClient.from('schedule_days').upsert({day:b.date,available_slots:SLOT_TIMES.filter(t=>free.has(t)),updated_at:new Date().toISOString()},{onConflict:'day'});if(updateError)throw updateError;
-  state.bookings=state.bookings.filter(x=>x.id!==bookingId);
-  if(b.date.startsWith(String(state.monthCursor.year)+'-'+pad2(state.monthCursor.month+1))) {setSlotAvailability(b.date,b.time,true);if(b.secondTime)setSlotAvailability(b.date,b.secondTime,true);}
-  renderBookings();renderScheduleMatrix();showToast('Запись отменена, слоты освобождены');
- }catch(e){showToast('Не удалось отменить запись: '+e.message);console.error(e);}
+async function cancelBooking(bookingId) {
+  const booking = state.bookings.find(item => String(item.id) === String(bookingId));
+  if (!booking) return;
+  if (!confirm('Отменить запись?\n\n' + formatHumanDateShort(booking.date) + ', ' + getBookingTimeRangeLabel(booking) + '\n' + booking.guest1)) return;
+  try {
+    const { error } = await adminClient.rpc('cancel_booking_atomic', { p_booking_id: Number(bookingId) });
+    if (error) throw error;
+    state.bookings = state.bookings.filter(item => String(item.id) !== String(bookingId));
+    await loadAdminData();
+    renderBookings(); renderScheduleMatrix();
+    showToast('Запись отменена, слоты освобождены');
+  } catch (error) {
+    showToast('Не удалось отменить запись: ' + error.message);
+    console.error(error);
+  }
 }
 async function saveServices(){
  try{
   const {data:old,error:fetchError}=await adminClient.from('services').select('id');if(fetchError)throw fetchError;
   const rows=state.services.map((x,i)=>({...( /^\d+$/.test(String(x.id))?{id:Number(x.id)}:{}),title:String(x.name||'').trim(),duration:String(x.duration||'').trim(),price:Number(x.price)||0,sort_order:i}));
   if(rows.some(x=>!x.title))throw new Error('Заполните названия всех услуг.');
-  const {error}=await adminClient.from('services').upsert(rows);if(error)throw error;
+  if(rows.length){const {error}=await adminClient.from('services').upsert(rows);if(error)throw error;}
   const keep=rows.filter(x=>x.id).map(x=>String(x.id));for(const x of old)if(!keep.includes(String(x.id))){const r=await adminClient.from('services').delete().eq('id',x.id);if(r.error)throw r.error;}
   const {data}=await adminClient.from('services').select('*').order('sort_order').order('id');state.services=data.map(x=>({id:String(x.id),name:x.title,duration:x.duration||'',price:x.price}));
   state.savedSnapshots.services=snapshotServices();renderServicesEditor();$('servicesSaveHint').textContent='Сохранено';showToast('Услуги сохранены');
@@ -515,7 +456,7 @@ async function savePromos(){
   const {data:old,error:fetchError}=await adminClient.from('promos').select('id');if(fetchError)throw fetchError;
   const rows=state.promos.map((x,i)=>({...( /^\d+$/.test(String(x.id))?{id:Number(x.id)}:{}),title:String(x.title||'').trim(),description:String(x.text||'').trim(),sort_order:i}));
   if(rows.some(x=>!x.title))throw new Error('Заполните заголовки всех акций.');
-  const {error}=await adminClient.from('promos').upsert(rows);if(error)throw error;
+  if(rows.length){const {error}=await adminClient.from('promos').upsert(rows);if(error)throw error;}
   const keep=rows.filter(x=>x.id).map(x=>String(x.id));for(const x of old)if(!keep.includes(String(x.id))){const r=await adminClient.from('promos').delete().eq('id',x.id);if(r.error)throw r.error;}
   const {data}=await adminClient.from('promos').select('*').order('sort_order').order('id');state.promos=data.map(x=>({id:String(x.id),title:x.title,text:x.description||''}));
   state.savedSnapshots.promos=snapshotPromos();renderPromosEditor();$('promosSaveHint').textContent='Сохранено';showToast('Акции сохранены');
@@ -526,7 +467,7 @@ async function saveReviews(){
   const {data:old,error:fetchError}=await adminClient.from('reviews').select('id');if(fetchError)throw fetchError;
   const rows=state.reviews.map(x=>({...( /^\d+$/.test(String(x.id))?{id:Number(x.id)}:{}),author_name:String(x.name||'').trim(),review_date:String(x.date||'').trim(),content:String(x.text||'').trim()}));
   if(rows.some(x=>!x.author_name||!x.content))throw new Error('Заполните имя и текст каждого отзыва.');
-  const {error}=await adminClient.from('reviews').upsert(rows);if(error)throw error;
+  if(rows.length){const {error}=await adminClient.from('reviews').upsert(rows);if(error)throw error;}
   const keep=rows.filter(x=>x.id).map(x=>String(x.id));for(const x of old)if(!keep.includes(String(x.id))){const r=await adminClient.from('reviews').delete().eq('id',x.id);if(r.error)throw r.error;}
   const {data}=await adminClient.from('reviews').select('*').order('created_at',{ascending:false});state.reviews=data.map(x=>({id:String(x.id),name:x.author_name,date:x.review_date,text:x.content}));
   state.savedSnapshots.reviews=snapshotReviews();renderReviewsEditor();$('reviewsSaveHint').textContent='Сохранено';showToast('Отзывы сохранены');
